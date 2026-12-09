@@ -7,7 +7,7 @@ import { renderMonthlyPaymentReport } from "./monthly-report.js?v=20261204-month
 import { renderWhatsAppPage } from "./whatsapp.js?v=20261208-integration-emulator1";
 import { renderOpeningMigration } from "./migration.js?v=20261208-integration-emulator1";
 import { cashFlow, trialBalance, summarizeLedger } from "./accounting.js?v=20261205-bill-period-journal1";
-import { initialHouseholds2026, waterMetersNovember2026 } from "./initial-households-2026.js?v=20261209-import1";
+import { initialHouseholds2026, waterMetersNovember2026 } from "./initial-households-2026.js?v=20261209-import2";
 
 const $ = s => document.querySelector(s);
 const money = n => "Rp " + new Intl.NumberFormat("id-ID",{maximumFractionDigits:0}).format(Number(n)||0);
@@ -817,38 +817,63 @@ async function renderMasterData(c){
   $("#importInitialHomesBtn").addEventListener("click", async () => {
     const button=$("#importInitialHomesBtn"), status=$("#initialHomesImportStatus");
     if(!currentUser){status.textContent="Login pengurus diperlukan.";return;}
-    if(!confirm("Impor daftar rumah dan meter November 2026 ke Firebase? Tidak ada tagihan atau transaksi yang dibuat."))return;
-    button.disabled=true;status.textContent="Memeriksa data Firebase…";
+    if(!confirm("Koreksi data impor November 2026? Semua blok pada daftar sumber akan dibuat/diperbarui sebagai Rumah Kosong, kewajiban Kas/Air/Sampah OFF, dan meter akhir diisi hanya jika tercantum. Nama penghuni, tagihan, pembayaran, dan tunggakan tidak diimpor."))return;
+    button.disabled=true;status.textContent="Memeriksa dan mencocokkan blok rumah…";
     try{
       const existing=await getHouseholds();
-      const byBlock=new Map(Object.values(existing||{}).map(h=>[String(h.block||"").trim().toUpperCase(),h]));
-      let created=0,skipped=0,metersSet=0;
-      for(const [block,name] of initialHouseholds2026){
-        const canonical=block==="C3"?"C3-C5":block==="C6"?"C6-C8":block;
-        if(byBlock.has(canonical.toUpperCase())||byBlock.has(block.toUpperCase())){skipped++;continue;}
-        const empty=!String(name||"").trim();
-        const meter=waterMetersNovember2026[canonical]??waterMetersNovember2026[block]??null;
-        const meterValue=meter===null?0:Number(meter);
+      const byBlock=new Map();
+      for(const [id,home] of Object.entries(existing||{})){
+        const key=String(home?.block||"").trim().toUpperCase();
+        if(!key)continue;
+        if(byBlock.has(key))throw new Error("Ada lebih dari satu data rumah untuk blok "+key+". Selesaikan duplikasi terlebih dahulu agar impor tidak salah sasaran.");
+        byBlock.set(key,{id,...home});
+      }
+      let created=0,updated=0,metersSet=0,metersBlank=0;
+      for(const block of initialHouseholds2026){
+        const key=String(block).trim().toUpperCase();
+        const old=byBlock.get(key);
+        const meter=Object.prototype.hasOwnProperty.call(waterMetersNovember2026,block)?waterMetersNovember2026[block]:null;
         const record=await saveHousehold({
-          block:canonical,headName:empty?"":name,address:canonical,status:empty?"empty":"occupied",
-          billingEnabled:{kas:!empty,air:!empty,sampah:!empty},
-          initialWaterMeter:meterValue,currentWaterMeter:meterValue
+          ...(old?.id?{id:old.id}:{}),
+          block,
+          headName:"",
+          phone:"",
+          address:block,
+          status:"empty",
+          billingEnabled:{kas:false,air:false,sampah:false},
+          ...(meter!==null?{initialWaterMeter:Number(meter),currentWaterMeter:Number(meter)}:{})
         });
-        if(meter!==null){
-          await writeAndVerify({
-            [`households/${record.id}/waterMeterBaselinePeriod`]:"2026-11",
-            [`households/${record.id}/waterMeterSource`]:"Lembar meter air November 2026"
-          },[`households/${record.id}/waterMeterBaselinePeriod`]);
+        const markerUpdates={
+          [`households/${record.id}/waterMeterBaselinePeriod`]:"2026-11",
+          [`households/${record.id}/waterMeterSource`]:"Lembar meter air November 2026",
+          [`households/${record.id}/importBatch`]:"november-2026-house-meter-correction"
+        };
+        if(meter===null){
+          markerUpdates[`households/${record.id}/initialWaterMeter`]=null;
+          markerUpdates[`households/${record.id}/currentWaterMeter`]=null;
+          metersBlank++;
+        }else{
+          markerUpdates[`households/${record.id}/initialWaterMeter`]=Number(meter);
+          markerUpdates[`households/${record.id}/currentWaterMeter`]=Number(meter);
           metersSet++;
         }
-        created++;
+        await update(ref(db),markerUpdates);
+        const check=await read(`households/${record.id}`);
+        if(check?.block!==block||check?.status!=="empty"||check?.headName!==""||check?.billingEnabled?.kas!==false||check?.billingEnabled?.air!==false||check?.billingEnabled?.sampah!==false)throw new Error("Verifikasi data rumah gagal untuk blok "+block+".");
+        if(meter===null){
+          if(check.initialWaterMeter!=null||check.currentWaterMeter!=null)throw new Error("Meter kosong tidak berhasil dikosongkan untuk blok "+block+".");
+        }else if(Number(check.currentWaterMeter)!==Number(meter)||Number(check.initialWaterMeter)!==Number(meter))throw new Error("Verifikasi meter November gagal untuk blok "+block+".");
+        if(old)updated++;else created++;
       }
       const verify=await getHouseholds();
-      const imported=Object.values(verify||{}).filter(h=>h.waterMeterBaselinePeriod==="2026-11").length;
-      if(imported!==metersSet)throw new Error("Verifikasi Firebase tidak cocok: "+imported+" dari "+metersSet+" meter yang diimpor.");
-      status.textContent="Selesai: "+created+" rumah baru, "+skipped+" blok dilewati karena sudah ada, "+metersSet+" angka meter tersedia. Terverifikasi dari Firebase.";
-      toast("Impor master rumah dan meter berhasil diverifikasi.");households=verify;householdsLoadedAt=Date.now();
-    }catch(error){status.textContent="Impor gagal: "+error.message;toast("Impor gagal: "+error.message);}
+      const verified=initialHouseholds2026.every(block=>Object.values(verify||{}).some(h=>String(h?.block||"").trim().toUpperCase()===block.toUpperCase()&&h.status==="empty"&&h.headName===""&&h.billingEnabled?.air===false));
+      if(!verified)throw new Error("Verifikasi akhir Firebase belum cocok. Jangan ulangi impor sebelum memeriksa data rumah.");
+      const sourceSet=new Set(initialHouseholds2026.map(x=>x.toUpperCase()));
+      const extras=Object.values(verify||{}).filter(h=>h?.importBatch!=="november-2026-house-meter-correction"&&!sourceSet.has(String(h?.block||"").trim().toUpperCase())).map(h=>h.block);
+      status.textContent=`Koreksi terverifikasi: ${created} rumah dibuat, ${updated} rumah diperbarui, ${metersSet} meter November tersimpan, ${metersBlank} meter memang kosong.${extras.length?" Data rumah lain di luar lembar sumber dipertahankan: "+extras.join(", ")+".":""}`;
+      toast("Koreksi data rumah dan meter November berhasil diverifikasi.");
+      households=verify;householdsLoadedAt=Date.now();
+    }catch(error){status.textContent="Impor/koreksi gagal: "+error.message;toast("Impor/koreksi gagal: "+error.message);}
     finally{button.disabled=false;}
   });
   $("#downloadJsonBackupBtn").addEventListener("click",downloadApplicationBackup);
