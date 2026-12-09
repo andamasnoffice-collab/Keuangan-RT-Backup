@@ -168,7 +168,7 @@ function card(label,value,sub=""){
   const tone=/tunggakan|defisit|pengeluaran/.test(key)?"tone-danger":/deposit|kewajiban|uang muka/.test(key)?"tone-warning":/dana tersedia|dana bebas|saldo operasional|penerimaan/.test(key)?"tone-success":"tone-neutral";
   return `<div class="stat"><div class="label">${label}</div><div class="value ${tone}">${value}</div><div class="sub">${sub}</div></div>`;
 }
-function categoryCard(name,cashBalance,availableBalance){return `<div class="category-card"><h4>${name}</h4><div class="balance">${money(availableBalance)}</div><div class="muted tiny">Dana tersedia</div><div class="metric-row"><span>Uang kas/bank</span><b>${money(cashBalance)}</b></div></div>`;}
+function categoryCard(category,name,cashBalance,availableBalance){return `<div class="category-card category-${category}"><h4>${name}</h4><div class="balance">${money(availableBalance)}</div><div class="muted tiny">Dana tersedia</div><div class="metric-row"><span>Uang kas/bank</span><b>${money(cashBalance)}</b></div></div>`;}
 
 async function render(){
   if(!currentUser){ renderGuestPage(); return; }
@@ -391,7 +391,7 @@ async function renderDashboard(c){
   c.innerHTML=announcementCards+`<div id="billingCreationPanel" class="panel" style="margin-top:16px"><div class="section-head" style="margin-top:0"><div><h3>Pembuatan tagihan bulanan</h3><p class="tiny muted">Tagihan dibuat manual oleh pengurus. Satu periode hanya dapat dibuat satu kali.</p></div><span id="billingRunBadge" class="pill">Memeriksa periode…</span></div><div class="toolbar dashboard-billing-actions" style="margin-top:12px"><button type="button" id="createMonthlyBillsBtn" class="btn primary">Buat Tagihan Bulan Ini · ${monthKey()}</button><button type="button" id="publishPublicBtn" class="btn secondary">Perbarui Ringkasan Publik & Arus Kas</button></div><p id="billingRunMessage" class="tiny muted" style="margin-top:8px"></p><p id="spreadsheetBackupInlineStatus" class="tiny muted">Backup Google Spreadsheet diperbarui bersama ringkasan publik setelah koneksi disiapkan di Master Data.</p></div><div class="grid stats">${card("Total rumah",homes.length,"Data rumah terdaftar")}${card("Total anggota",homes.reduce((s,h)=>s+Object.keys(h.members||{}).length,0),"Anggota keluarga")}${card("Uang kas/bank",money(cashOnHand),"Uang nyata yang tercatat")}${card("Dana tersedia",money(operating),"Uang kas/bank setelah dikurangi kewajiban warga")}</div>
 
   <div class="section-head"><h3>Saldo setiap kategori</h3><span class="pill">Periode ${monthKey()}</span></div>
-  <div class="grid category-grid">${categoryCard("Kas RT",totals[0].cashBalance,totals[0].availableBalance)}${categoryCard("Uang Sampah",totals[1].cashBalance,totals[1].availableBalance)}${categoryCard("Uang Air",totals[2].cashBalance,totals[2].availableBalance)}</div>
+  <div class="grid category-grid">${categoryCard("kas","Kas RT",totals[0].cashBalance,totals[0].availableBalance)}${categoryCard("sampah","Uang Sampah",totals[1].cashBalance,totals[1].availableBalance)}${categoryCard("air","Uang Air",totals[2].cashBalance,totals[2].availableBalance)}</div>
   <div class="muted-note"><b>Catatan saldo:</b> semua penerimaan, termasuk deposit warga, masuk ke kas/bank. Deposit dan pembayaran di muka tetap dicatat sebagai kewajiban, sehingga tidak dihitung dua kali dan belum termasuk dana yang bebas digunakan. Saat deposit dipakai membayar tagihan Air, saldo kewajiban berkurang tanpa menambah kas untuk kedua kalinya.</div>
 
 `;
