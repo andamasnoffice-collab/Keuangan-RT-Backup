@@ -7,6 +7,7 @@ import { renderMonthlyPaymentReport } from "./monthly-report.js?v=20261204-month
 import { renderWhatsAppPage } from "./whatsapp.js?v=20261208-integration-emulator1";
 import { renderOpeningMigration } from "./migration.js?v=20261208-integration-emulator1";
 import { cashFlow, trialBalance, summarizeLedger } from "./accounting.js?v=20261205-bill-period-journal1";
+import { initialHouseholds2026, waterMetersNovember2026 } from "./initial-households-2026.js?v=20261209-import1";
 
 const $ = s => document.querySelector(s);
 const money = n => "Rp " + new Intl.NumberFormat("id-ID",{maximumFractionDigits:0}).format(Number(n)||0);
@@ -800,7 +801,7 @@ async function renderExpenses(c){
 async function renderMasterData(c){
   const [spreadsheetUrl,spreadsheetStatus]=await Promise.all([read("settings/spreadsheetBackupWebAppUrl"),read("settings/spreadsheetBackupStatus")]);
   const spreadsheetLink=spreadsheetStatus?.status==="success"&&spreadsheetStatus?.spreadsheetUrl?`<a href="${escapeHtml(spreadsheetStatus.spreadsheetUrl)}" target="_blank" rel="noopener">Buka Google Spreadsheet backup</a>`:"Belum ada spreadsheet yang berhasil dibuat.";
-  c.innerHTML=`<section class="panel" style="margin-bottom:16px"><div class="section-head" style="margin-top:0"><div><h3>Backup Google Spreadsheet otomatis</h3><p class="tiny muted">Hubungkan Apps Script satu kali. Spreadsheet baru dibuat otomatis saat sinkronisasi pertama.</p></div><span class="pill">Google Drive</span></div><label class="field">URL Web App Google Apps Script<input id="spreadsheetBackupUrl" type="url" value="${escapeHtml(spreadsheetUrl||"")}" placeholder="https://script.google.com/macros/s/.../exec"></label><div class="toolbar"><button class="btn secondary" id="saveSpreadsheetBackupUrlBtn" type="button">Simpan koneksi Spreadsheet</button><a class="btn outline" href="https://script.google.com/home" target="_blank" rel="noopener">Buka Google Apps Script</a></div><p id="spreadsheetBackupConfigStatus" class="tiny muted">Setelah tersambung, setiap pembaruan ringkasan juga memperbarui spreadsheet yang sama.</p><p class="tiny muted">${spreadsheetLink}</p>${spreadsheetStatus?.updatedAt?`<p class="tiny muted">Backup terakhir: ${new Date(spreadsheetStatus.updatedAt).toLocaleString("id-ID")}</p>`:""}</section><section class="panel" style="margin-bottom:16px"><div class="section-head" style="margin-top:0"><div><h3>Backup seluruh data · JSON</h3><p class="tiny muted">Unduh salinan data aplikasi dari Firebase untuk disimpan sebagai arsip atau pemulihan manual.</p></div><span class="pill success">Baca saja</span></div><div class="toolbar"><button class="btn primary" id="downloadJsonBackupBtn" type="button">Unduh Backup JSON</button><span id="jsonBackupStatus" class="tiny muted">Backup mengambil data terbaru langsung dari Firebase.</span></div><p class="tiny muted" style="margin-top:10px">Mencakup data rumah, tagihan, pembayaran, pengeluaran, deposit, meter air, saldo, jurnal, tunggakan, ringkasan, pengaturan, tampilan publik, dan audit log. Akun login serta Firebase Rules tidak termasuk. File berisi data pribadi warga; simpan di tempat yang aman.</p></section><div class="grid two">
+  c.innerHTML=`<section class="panel" style="margin-bottom:16px;border:1px solid var(--line-strong)"><div class="section-head" style="margin-top:0"><div><h3>Impor Master Rumah & Meter November 2026</h3><p class="tiny muted">Memasukkan daftar rumah dari PDF dan angka meter akhir November dari lembar meter. Tidak membuat tagihan, pembayaran, deposit, atau tunggakan.</p></div><span class="pill warning">Impor awal</span></div><div class="muted-note" style="margin-bottom:12px">Rumah tanpa nama pada PDF disimpan sebagai Rumah Kosong dan kewajiban Kas, Air, serta Sampah dinonaktifkan. C3–C5 dan C6–C8 masing-masing satu rumah. Meter yang tidak tercantum tidak ditebak.</div><div class="toolbar"><button class="btn primary" id="importInitialHomesBtn" type="button">Impor daftar rumah & meter</button><span id="initialHomesImportStatus" class="tiny muted">Menunggu tindakan pengurus.</span></div></section>`+  c.innerHTML=`<section class="panel" style="margin-bottom:16px"><div class="section-head" style="margin-top:0"><div><h3>Backup Google Spreadsheet otomatis</h3><p class="tiny muted">Hubungkan Apps Script satu kali. Spreadsheet baru dibuat otomatis saat sinkronisasi pertama.</p></div><span class="pill">Google Drive</span></div><label class="field">URL Web App Google Apps Script<input id="spreadsheetBackupUrl" type="url" value="${escapeHtml(spreadsheetUrl||"")}" placeholder="https://script.google.com/macros/s/.../exec"></label><div class="toolbar"><button class="btn secondary" id="saveSpreadsheetBackupUrlBtn" type="button">Simpan koneksi Spreadsheet</button><a class="btn outline" href="https://script.google.com/home" target="_blank" rel="noopener">Buka Google Apps Script</a></div><p id="spreadsheetBackupConfigStatus" class="tiny muted">Setelah tersambung, setiap pembaruan ringkasan juga memperbarui spreadsheet yang sama.</p><p class="tiny muted">${spreadsheetLink}</p>${spreadsheetStatus?.updatedAt?`<p class="tiny muted">Backup terakhir: ${new Date(spreadsheetStatus.updatedAt).toLocaleString("id-ID")}</p>`:""}</section><section class="panel" style="margin-bottom:16px"><div class="section-head" style="margin-top:0"><div><h3>Backup seluruh data · JSON</h3><p class="tiny muted">Unduh salinan data aplikasi dari Firebase untuk disimpan sebagai arsip atau pemulihan manual.</p></div><span class="pill success">Baca saja</span></div><div class="toolbar"><button class="btn primary" id="downloadJsonBackupBtn" type="button">Unduh Backup JSON</button><span id="jsonBackupStatus" class="tiny muted">Backup mengambil data terbaru langsung dari Firebase.</span></div><p class="tiny muted" style="margin-top:10px">Mencakup data rumah, tagihan, pembayaran, pengeluaran, deposit, meter air, saldo, jurnal, tunggakan, ringkasan, pengaturan, tampilan publik, dan audit log. Akun login serta Firebase Rules tidak termasuk. File berisi data pribadi warga; simpan di tempat yang aman.</p></section><div class="grid two">
     <section class="panel"><h3>Hapus data berdasarkan periode</h3><p class="muted">Menghapus transaksi periode terpilih, mengembalikan mutasi deposit pada periode itu, menghitung ulang saldo kategori dari seluruh mutasi tersisa, memperbarui tunggakan, dan membatalkan rekap tahunan dari tahun tersebut ke atas. Data rumah, tarif, serta transaksi periode lain dipertahankan.</p>
       <label class="field">Pilih periode<input id="masterDeletePeriod" type="month" value="${monthKey()}"></label>
       <button class="btn danger" id="deletePeriodBtn" type="button">Hapus data periode</button>
@@ -811,6 +812,40 @@ async function renderMasterData(c){
     </section>
   </div>
   <div class="muted-note" style="margin-top:16px"><b>Pengaman:</b> setiap penghapusan meminta password akun Firebase yang sedang login, lalu konfirmasi teks khusus. Tindakan tidak dapat dibatalkan. Disarankan ekspor/backup data sebelum menghapus.</div>`;
+  $("#importInitialHomesBtn").addEventListener("click", async () => {
+    const button=$("#importInitialHomesBtn"), status=$("#initialHomesImportStatus");
+    if(!currentUser){status.textContent="Login pengurus diperlukan.";return;}
+    if(!confirm("Impor daftar rumah dan meter November 2026 ke Firebase? Tidak ada tagihan atau transaksi yang dibuat."))return;
+    button.disabled=true;status.textContent="Memeriksa data Firebase…";
+    try{
+      const existing=await getHouseholds();
+      const byBlock=new Map(Object.values(existing||{}).map(h=>[String(h.block||"").trim().toUpperCase(),h]));
+      let created=0,skipped=0,metersSet=0;
+      for(const [block,name] of initialHouseholds2026){
+        const canonical=block==="C3"?"C3-C5":block==="C6"?"C6-C8":block;
+        if(byBlock.has(canonical.toUpperCase())||byBlock.has(block.toUpperCase())){skipped++;continue;}
+        const empty=!String(name||"").trim();
+        const meter=waterMetersNovember2026[canonical]??waterMetersNovember2026[block]??null;
+        const meterValue=meter===null?0:Number(meter);
+        const record=await saveHousehold({
+          block:canonical,headName:empty?"":name,address:canonical,status:empty?"empty":"occupied",
+          billingEnabled:{kas:!empty,air:!empty,sampah:!empty},
+          initialWaterMeter:meterValue,currentWaterMeter:meterValue
+        });
+        await writeAndVerify({
+          [`households/${record.id}/waterMeterBaselinePeriod`]:"2026-11",
+          [`households/${record.id}/waterMeterSource`]:"Lembar meter air November 2026"
+        },[`households/${record.id}/waterMeterBaselinePeriod`]);
+        created++;if(meter!==null)metersSet++;
+      }
+      const verify=await getHouseholds();
+      const imported=Object.values(verify||{}).filter(h=>h.waterMeterBaselinePeriod==="2026-11").length;
+      if(imported!==created)throw new Error("Verifikasi Firebase tidak cocok: "+imported+" dari "+created+" rumah baru.");
+      status.textContent="Selesai: "+created+" rumah baru, "+skipped+" blok dilewati karena sudah ada, "+metersSet+" angka meter tersedia. Terverifikasi dari Firebase.";
+      toast("Impor master rumah dan meter berhasil diverifikasi.");households=verify;householdsLoadedAt=Date.now();
+    }catch(error){status.textContent="Impor gagal: "+error.message;toast("Impor gagal: "+error.message);}
+    finally{button.disabled=false;}
+  });
   $("#downloadJsonBackupBtn").addEventListener("click",downloadApplicationBackup);
   $("#saveSpreadsheetBackupUrlBtn").addEventListener("click",saveSpreadsheetBackupUrl);
   $("#masterAllCheck").addEventListener("change",e=>$("#deleteAllBtn").disabled=!e.target.checked);
