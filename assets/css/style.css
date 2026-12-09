@@ -3420,3 +3420,176 @@ th {
     animation: none !important;
   }
 }
+
+
+
+/* ==========================================================================
+   Dashboard visual refinement — aligned to the supplied reference
+   Visual-only overrides; preserves existing application hooks and behavior.
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --text: #101828;
+  --text-secondary: #475467;
+  --muted: #667085;
+  --bg: #f2f6fb;
+  --surface: #ffffff;
+  --surface-soft: #f8fafc;
+  --line: #e6ebf2;
+  --blue: #0f766e;
+  --accent: #0f766e;
+  --green: #059669;
+  --red: #e11d48;
+  --amber: #d97706;
+}
+
+body {
+  font-family: Inter, 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  letter-spacing: -0.012em;
+  background-color: #f2f6fb;
+  background-image: linear-gradient(135deg, #f4f8fc 0%, #edf3fa 55%, #f7f9fc 100%);
+}
+
+.app-shell { grid-template-columns: 316px minmax(0, 1fr); }
+.sidebar {
+  background: #0b1728;
+  border-right: 1px solid rgba(255,255,255,.07);
+  box-shadow: 8px 0 28px rgba(16,24,40,.06);
+}
+.brand { min-height: 88px; padding: 20px 22px; }
+.brand b { font-size: 15px; line-height: 1.35; letter-spacing: -.025em; }
+.brand small { font-size: 11px; color: #9aabc0; }
+.sidebar-nav { padding: 12px 14px 24px; }
+.nav-group { margin-bottom: 22px; }
+.nav-group-title {
+  color: #8fa1b8;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .13em;
+  padding: 8px 12px;
+}
+.nav-item {
+  min-height: 43px;
+  margin: 3px 0;
+  padding: 0 13px;
+  border-radius: 10px;
+  color: #c7d2e0;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+.nav-item svg { width: 17px; height: 17px; }
+.nav-item:hover { background: rgba(255,255,255,.075); color: #fff; }
+.nav-item.active {
+  color: #eafffb;
+  background: linear-gradient(90deg, rgba(20,184,166,.22), rgba(20,184,166,.10));
+  box-shadow: inset 3px 0 #2dd4bf;
+}
+.main { min-width: 0; }
+.topbar {
+  min-height: 78px;
+  padding: 14px 28px;
+  background: rgba(255,255,255,.94);
+  border-bottom: 1px solid #e8edf4;
+  backdrop-filter: blur(14px);
+}
+.topbar h2 { font-size: 21px; font-weight: 800; letter-spacing: -.04em; }
+.topbar .eyebrow { font-size: 10px; letter-spacing: .14em; }
+.content { padding: 24px 28px 40px; max-width: 1760px; width: 100%; margin: 0 auto; }
+
+.panel, .stat, .category-card, .table-wrap {
+  border: 1px solid #e6ebf2;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(16,24,40,.035), 0 12px 28px rgba(16,24,40,.025);
+}
+.panel { padding: 22px; }
+.section-head { margin: 26px 0 14px; align-items: center; }
+.section-head h3, .panel h3 { color: #101828; font-size: 17px; font-weight: 800; letter-spacing: -.035em; }
+.section-head p, .panel .tiny { font-size: 12px; }
+.grid.stats { gap: 14px; }
+.stat {
+  min-height: 116px;
+  padding: 19px 20px;
+  border-radius: 16px;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.stat:hover, .category-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(16,24,40,.075);
+}
+.stat .label { color: #667085; font-size: 12px; font-weight: 600; }
+.stat .value {
+  margin-top: 8px;
+  color: #101828;
+  font-size: clamp(22px, 1.8vw, 27px);
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums;
+}
+.stat .sub { margin-top: 5px; color: #98a2b3; font-size: 11px; }
+.category-grid { gap: 16px; }
+.category-card { padding: 20px; border-radius: 16px; }
+.category-card h4 { color: #182230; font-size: 14px; font-weight: 700; }
+.category-card .balance {
+  color: #059669;
+  font-size: 25px;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+.category-card:nth-child(2) .balance { color: #059669; }
+.category-card:nth-child(3) .balance { color: #059669; }
+.metric-row { border-top: 1px dashed #e4e9f0; padding-top: 10px; margin-top: 12px; }
+.metric-row span { color: #667085; font-size: 11px; }
+.metric-row b { color: #182230; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.income-value, .text-success, .positive, .balance-positive { color: #059669 !important; }
+.expense-value, .text-danger, .negative, .balance-negative { color: #e11d48 !important; }
+.deposit-value, .text-warning, .warning-value { color: #d97706 !important; }
+.info-value, .text-info { color: #2563eb !important; }
+
+.public-announcement, .announcement-editor {
+  border-color: #f5df9a;
+  background: linear-gradient(110deg, #fffdf5 0%, #fff 72%);
+  box-shadow: 0 4px 16px rgba(180,130,30,.06);
+}
+.public-announcement h3, .announcement-editor h3 { color: #182230; }
+.announcement-icon { background: #fff0c2; color: #b7791f; }
+.pill { font-size: 11px; font-weight: 700; border-radius: 999px; }
+.btn { min-height: 40px; border-radius: 10px; font-weight: 700; }
+.btn.primary { background: #101828; border-color: #101828; box-shadow: 0 4px 10px rgba(16,24,40,.12); }
+.btn.primary:hover { background: #24364d; }
+.btn.secondary, .btn.outline { border-color: #e3e8ef; background: #fff; color: #344054; }
+.table-wrap { overflow: auto; }
+table { border-collapse: separate; border-spacing: 0; }
+thead th {
+  background: #f7f9fc;
+  color: #667085;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+tbody td { color: #344054; font-size: 12px; }
+tbody tr:hover td { background: #f8fafc; }
+
+@media (max-width: 1100px) {
+  .app-shell { grid-template-columns: 264px minmax(0,1fr); }
+  .content { padding: 20px; }
+  .topbar { padding: 12px 20px; }
+}
+@media (max-width: 760px) {
+  .app-shell { grid-template-columns: minmax(0,1fr); }
+  .content { padding: 14px 12px 90px; }
+  .topbar { padding: 12px 14px; min-height: 68px; }
+  .topbar h2 { font-size: 18px; }
+  .stat { min-height: 100px; padding: 15px; }
+  .stat .value { font-size: 22px; }
+  .panel { padding: 16px; }
+}
