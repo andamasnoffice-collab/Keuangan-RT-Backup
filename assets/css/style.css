@@ -4,7 +4,7 @@ Drop-in replacement for assets/css/style.css
 Preserves 100% compatibility with existing HTML IDs, JS hooks, & Firebase UI
 ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
 
 /* --------------------------------------------------------------------------
 
@@ -3427,8 +3427,6 @@ th {
    Dashboard visual refinement — aligned to the supplied reference
    Visual-only overrides; preserves existing application hooks and behavior.
    ========================================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
 :root {
   --text: #101828;
   --text-secondary: #475467;
