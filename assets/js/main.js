@@ -935,7 +935,7 @@ async function runMasterDelete(mode){
     <form id="masterConfirmForm" class="form-stack">
       <label class="field">Ketik <b>${phrase}</b> untuk melanjutkan<input name="phrase" autocomplete="off" required></label>
       <label class="field">Masukkan ulang password Firebase<input name="password" type="password" autocomplete="current-password" required></label>
-      <p class="muted tiny">Password diverifikasi ulang ke Firebase Authentication sebelum penghapusan.</p>
+      <p class="muted tiny">Akun yang akan diverifikasi: <b>${escapeHtml(currentUser?.email||'akun login')} </b>. Masukkan password akun Firebase Authentication tersebut, bukan password database.</p>
       <div class="form-actions"><button type="button" class="btn outline" id="cancelMasterDelete">Batal</button><button type="submit" class="btn danger">Konfirmasi hapus</button></div>
       <p id="masterDeleteError" class="error" role="alert"></p>
     </form>`;
