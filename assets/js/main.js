@@ -1,7 +1,7 @@
 import { firebaseConfigured, db } from "./firebase.js";
 import { onValue, ref, set } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 import { login, logout, observeSession, reauthenticate } from "./auth.js";
-import { getHouseholds, getMonthBills, getPayments, getExpenses, saveHousehold, setHouseholdArrearPeriod, read, getFinancialPosition, getPublicDashboard, getPublicBills, getBillingSettings, saveBillingSettings, createExpense, deleteExpense, createMonthlyBills, saveWaterReading, editWaterReading, getMonthTransactions, importWaterStatement, deleteMasterData, buildAnnualSummary, refreshPublicSnapshotSafely, syncHouseholdBillingHistory, waiveHouseholdBill, createApplicationBackup, createSpreadsheetBackupPayload } from "./data.js?v=20261208-integration-emulator1";
+import { getHouseholds, getMonthBills, getPayments, getExpenses, saveHousehold, writeAndVerify, setHouseholdArrearPeriod, read, getFinancialPosition, getPublicDashboard, getPublicBills, getBillingSettings, saveBillingSettings, createExpense, deleteExpense, createMonthlyBills, saveWaterReading, editWaterReading, getMonthTransactions, importWaterStatement, deleteMasterData, buildAnnualSummary, refreshPublicSnapshotSafely, syncHouseholdBillingHistory, waiveHouseholdBill, createApplicationBackup, createSpreadsheetBackupPayload } from "./data.js?v=20261208-integration-emulator1";
 import { renderPaymentPage } from "./payments.js?v=20261208-integration-emulator1";
 import { renderMonthlyPaymentReport } from "./monthly-report.js?v=20261204-monthly-payment-report-fix1";
 import { renderWhatsAppPage } from "./whatsapp.js?v=20261208-integration-emulator1";
@@ -832,15 +832,18 @@ async function renderMasterData(c){
           billingEnabled:{kas:!empty,air:!empty,sampah:!empty},
           initialWaterMeter:meterValue,currentWaterMeter:meterValue
         });
-        await writeAndVerify({
-          [`households/${record.id}/waterMeterBaselinePeriod`]:"2026-11",
-          [`households/${record.id}/waterMeterSource`]:"Lembar meter air November 2026"
-        },[`households/${record.id}/waterMeterBaselinePeriod`]);
-        created++;if(meter!==null)metersSet++;
+        if(meter!==null){
+          await writeAndVerify({
+            [`households/${record.id}/waterMeterBaselinePeriod`]:"2026-11",
+            [`households/${record.id}/waterMeterSource`]:"Lembar meter air November 2026"
+          },[`households/${record.id}/waterMeterBaselinePeriod`]);
+          metersSet++;
+        }
+        created++;
       }
       const verify=await getHouseholds();
       const imported=Object.values(verify||{}).filter(h=>h.waterMeterBaselinePeriod==="2026-11").length;
-      if(imported!==created)throw new Error("Verifikasi Firebase tidak cocok: "+imported+" dari "+created+" rumah baru.");
+      if(imported!==metersSet)throw new Error("Verifikasi Firebase tidak cocok: "+imported+" dari "+metersSet+" meter yang diimpor.");
       status.textContent="Selesai: "+created+" rumah baru, "+skipped+" blok dilewati karena sudah ada, "+metersSet+" angka meter tersedia. Terverifikasi dari Firebase.";
       toast("Impor master rumah dan meter berhasil diverifikasi.");households=verify;householdsLoadedAt=Date.now();
     }catch(error){status.textContent="Impor gagal: "+error.message;toast("Impor gagal: "+error.message);}
