@@ -3591,3 +3591,9 @@ tbody tr:hover td { background: #f8fafc; }
   .stat .value { font-size: 22px; }
   .panel { padding: 16px; }
 }
+
+/* Semantic dashboard metric colors */
+.stat .value.tone-success { color: #059669; }
+.stat .value.tone-warning { color: #d97706; }
+.stat .value.tone-danger { color: #e11d48; }
+.stat .value.tone-neutral { color: #101828; }
