@@ -53,6 +53,23 @@ try {
   await page.locator("#logoutBtn:not(.hidden)").waitFor({timeout:15000});
   await page.locator("#pageTitle").filter({hasText:"Dashboard"}).waitFor({timeout:15000});
 
+  // Verify the theme toggle changes the actual page surfaces and remains reversible.
+  await page.locator("#themeToggle").click();
+  const darkState = await page.evaluate(() => ({
+    theme: document.documentElement.dataset.theme,
+    body: getComputedStyle(document.body).backgroundColor,
+    panel: getComputedStyle(document.querySelector("#pageContent .panel") || document.querySelector("#pageContent .stat") || document.body).backgroundColor,
+    text: getComputedStyle(document.querySelector("#pageTitle")).color
+  }));
+  if (darkState.theme !== "dark") failures.push("dark mode: theme attribute did not switch");
+  if (darkState.body === "rgb(255, 255, 255)" || darkState.panel === "rgb(255, 255, 255)") failures.push("dark mode: a primary surface remained white");
+  await page.reload({waitUntil:"domcontentloaded"});
+  await page.waitForTimeout(300);
+  const persistedDark = await page.evaluate(() => document.documentElement.dataset.theme);
+  if (persistedDark !== "dark") failures.push("dark mode: saved preference was not restored after reload");
+  await page.locator("#themeToggle").click();
+  const lightState = await page.evaluate(() => document.documentElement.dataset.theme);
+  if (lightState !== "light") failures.push("dark mode: could not switch back to light");
   const pages = [
     ["payments","Pembayaran"],
     ["monthlyReport","Rekap Pembayaran Bulanan"],
