@@ -3946,3 +3946,98 @@ tbody tr:hover td { background: #f8fafc; }
   color: #f8fafc;
   background: rgba(45,212,191,.3);
 }
+
+
+/* Final dark-mode layer: overrides legacy page-specific hard-coded light colors. */
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .app-shell,
+:root[data-theme="dark"] .main,
+:root[data-theme="dark"] .content,
+:root[data-theme="dark"] #pageContent {
+  background: #0b1220 !important;
+  background-color: #0b1220 !important;
+  color: #e5edf7 !important;
+}
+:root[data-theme="dark"] .page-header,
+:root[data-theme="dark"] .content > .section-head:first-child,
+:root[data-theme="dark"] .households-reference-panel,
+:root[data-theme="dark"] .household-ledger-page,
+:root[data-theme="dark"] .payment-panel,
+:root[data-theme="dark"] .monthly-ledger,
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .stat,
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .category-card,
+:root[data-theme="dark"] .table-wrap,
+:root[data-theme="dark"] .summary-box,
+:root[data-theme="dark"] .payment-summary,
+:root[data-theme="dark"] .payment-metrics,
+:root[data-theme="dark"] .payment-category,
+:root[data-theme="dark"] .deposit-balance-card,
+:root[data-theme="dark"] .house-ledger-heading,
+:root[data-theme="dark"] .house-ledger-filter,
+:root[data-theme="dark"] .household-advanced-tools {
+  background: #111a2b !important;
+  background-color: #111a2b !important;
+  color: #e5edf7 !important;
+  border-color: #29384e !important;
+}
+:root[data-theme="dark"] .panel *,
+:root[data-theme="dark"] .stat *,
+:root[data-theme="dark"] .category-card *,
+:root[data-theme="dark"] .table-wrap *,
+:root[data-theme="dark"] .households-reference-panel *,
+:root[data-theme="dark"] .payment-panel * {
+  border-color: inherit;
+}
+:root[data-theme="dark"] #pageTitle,
+:root[data-theme="dark"] #pageContent h1,
+:root[data-theme="dark"] #pageContent h2,
+:root[data-theme="dark"] #pageContent h3,
+:root[data-theme="dark"] #pageContent h4,
+:root[data-theme="dark"] #pageContent label,
+:root[data-theme="dark"] #pageContent th,
+:root[data-theme="dark"] #pageContent td,
+:root[data-theme="dark"] #pageContent p,
+:root[data-theme="dark"] #pageContent span:not(.pill):not(.badge):not(.house-obligation-badge) {
+  color: inherit;
+}
+:root[data-theme="dark"] #pageContent .muted,
+:root[data-theme="dark"] #pageContent .tiny,
+:root[data-theme="dark"] #pageContent small,
+:root[data-theme="dark"] #pageContent .house-address-sub {
+  color: #94a3b8 !important;
+}
+:root[data-theme="dark"] #pageContent input,
+:root[data-theme="dark"] #pageContent select,
+:root[data-theme="dark"] #pageContent textarea,
+:root[data-theme="dark"] #pageContent option {
+  background: #0b1424 !important;
+  background-color: #0b1424 !important;
+  color: #f1f5f9 !important;
+  border-color: #34445c !important;
+}
+:root[data-theme="dark"] #pageContent table,
+:root[data-theme="dark"] #pageContent tbody,
+:root[data-theme="dark"] #pageContent tr,
+:root[data-theme="dark"] #pageContent td {
+  background-color: transparent;
+}
+:root[data-theme="dark"] #pageContent thead th {
+  background: #172235 !important;
+  color: #9fb0c6 !important;
+}
+:root[data-theme="dark"] #pageContent tbody tr:hover td {
+  background: #172235 !important;
+}
+:root[data-theme="dark"] #pageContent .btn.outline,
+:root[data-theme="dark"] #pageContent .btn.secondary,
+:root[data-theme="dark"] #pageContent .theme-toggle {
+  background: #172235 !important;
+  color: #dbeafe !important;
+  border-color: #34445c !important;
+}
+:root[data-theme="dark"] #pageContent .btn.primary {
+  background: linear-gradient(135deg,#0f9f91,#0f766e) !important;
+  color: #fff !important;
+}
