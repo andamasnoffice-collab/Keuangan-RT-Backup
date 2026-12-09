@@ -475,144 +475,31 @@ async function renderDashboard(c){
     }finally{button.disabled=false;button.textContent="Perbarui Ringkasan Publik & Arus Kas";}
   });
 }
-function renderHouseholds(c){
+async function renderHouseholds(c){
   const rows=Object.entries(households).map(([id,h])=>({...h,id})).sort((a,b)=>compareBlocks(a.block,b.block));
-  c.innerHTML=`<div class="muted-note">Atur ON/OFF setiap kewajiban melalui tombol <b>Atur</b> pada rumah. Rumah lama otomatis dianggap ON untuk semua kategori.</div><div class="household-tools"><div class="toolbar"><input id="houseSearch" class="search-input" placeholder="Cari blok, alamat, nama kepala keluarga"><button type="button" id="addHouse" class="btn primary">+ Tambah rumah</button></div><div class="toolbar household-import-actions"><button type="button" id="downloadHouseTemplate" class="btn secondary">↓ Export Template Excel</button><label class="btn outline file-button" for="houseImportFile">↑ Impor Excel / CSV</label><input id="houseImportFile" type="file" accept=".xlsx,.xls,.csv" hidden></div></div><div id="houseImportPreview"></div><div class="section-head"><h3>Daftar rumah (${rows.length})</h3><span class="pill">Master data warga</span></div><div class="table-wrap"><table><thead><tr><th>Blok / No. Rumah</th><th>Kepala keluarga</th><th>Alamat</th><th>Anggota</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="houseRows">${rows.map(h=>houseRow(h)).join("")||'<tr><td colspan="6" class="empty">Belum ada data rumah.</td></tr>'}</tbody></table></div>`;
-  const draw=filter=>{$("#houseRows").innerHTML=rows.filter(h=>`${h.block} ${h.address} ${h.headName}`.toLowerCase().includes(filter.toLowerCase())).map(h=>houseRow(h)).join("")||'<tr><td colspan="6" class="empty">Tidak ada rumah yang cocok.</td></tr>';};
+  let deposits={};
+  try { deposits=await read("deposits")||{}; } catch(error) { console.warn("Deposit warga tidak dapat dimuat:",error); }
+  const moneyCell=value=>"Rp "+new Intl.NumberFormat("id-ID",{maximumFractionDigits:0}).format(Number(value)||0);
+  c.innerHTML=`<section class="panel households-reference-panel">
+    <div class="households-reference-head"><div><h3>Data Rumah &amp; Status Kewajiban</h3><p class="tiny muted">Status kewajiban dan saldo deposit Air setiap rumah.</p></div><div class="households-reference-actions"><input id="houseSearch" class="search-input" placeholder="Cari blok, alamat, nama kepala keluarga"><button type="button" id="addHouse" class="btn primary">+ Tambah Rumah</button></div></div>
+    <div class="table-wrap households-reference-table"><table><thead><tr><th>Blok / No</th><th>Kepala Keluarga</th><th>Status Kewajiban</th><th>Deposit Air</th><th>Meter Akhir</th><th>Aksi</th></tr></thead><tbody id="houseRows">${rows.map(h=>houseRow(h,deposits,moneyCell)).join("")||'<tr><td colspan="6" class="empty">Belum ada data rumah.</td></tr>'}</tbody></table></div>
+    <details class="household-advanced-tools"><summary>Impor / ekspor data rumah</summary><div class="toolbar household-import-actions"><button type="button" id="downloadHouseTemplate" class="btn secondary">↓ Export Template Excel</button><label class="btn outline file-button" for="houseImportFile">↑ Impor Excel / CSV</label><input id="houseImportFile" type="file" accept=".xlsx,.xls,.csv" hidden></div><div id="houseImportPreview"></div></details>
+  </section>`;
+  const draw=filter=>$("#houseRows").innerHTML=rows.filter(h=>`${h.block} ${h.address} ${h.headName}`.toLowerCase().includes(filter.toLowerCase())).map(h=>houseRow(h,deposits,moneyCell)).join("")||'<tr><td colspan="6" class="empty">Tidak ada rumah yang cocok.</td></tr>';
   $("#houseSearch").addEventListener("input",e=>draw(e.target.value));
   $("#addHouse").addEventListener("click",()=>houseDialog());
   $("#houseRows").addEventListener("click",e=>{const waive=e.target.closest("[data-waive-house]");if(waive){const h=rows.find(x=>x.id===waive.dataset.waiveHouse);if(h)houseWaiverDialog(h);return;}const b=e.target.closest("[data-edit-house]");if(!b)return;const h=rows.find(x=>x.id===b.dataset.editHouse);if(h)houseDialog(h);});
   $("#downloadHouseTemplate").addEventListener("click",downloadHouseholdTemplate);
   $("#houseImportFile").addEventListener("change",handleHouseholdImport);
 }
-function houseWaiverDialog(house) {
-  const current=monthKey();
-  $("#dialogContent").innerHTML=`<h3>Pemutihan tagihan · ${escapeHtml(house.block||"Rumah")}</h3>
-    <p class="muted tiny">Pilih bulan dan kategori yang diputihkan. Nominal sisa akan dihapus dari tunggakan, tanpa penerimaan pembayaran atau pengurangan saldo kas.</p>
-    <form id="houseWaiverForm"><div class="form-grid">
-      <label class="field">Bulan tagihan<input name="period" type="month" max="${current}" value="${current}" required></label>
-      <label class="field full-row">Kategori yang diputihkan</label>
-      <label class="field"><span><input type="checkbox" name="category" value="kas"> Kas RT</span></label>
-      <label class="field"><span><input type="checkbox" name="category" value="air"> Air</span></label>
-      <label class="field"><span><input type="checkbox" name="category" value="sampah"> Sampah</span></label>
-      <label class="field full-row">Alasan pemutihan<input name="reason" maxlength="180" placeholder="Contoh: rumah kosong / kebijakan pengurus" required></label>
-    </div><div class="muted-note">Pemutihan hanya berlaku untuk kategori dan bulan yang dipilih. Pembayaran yang sudah masuk tetap tercatat; hanya sisa tagihan yang diputihkan.</div><button class="btn primary full" type="submit">Terapkan pemutihan</button></form>`;
-  $("#genericDialog").showModal();
-  $("#houseWaiverForm").addEventListener("submit",async e=>{
-    e.preventDefault();
-    const form=e.currentTarget,values=new FormData(form),period=String(values.get("period")||""),reason=String(values.get("reason")||"").trim(),categories=values.getAll("category");
-    if(!categories.length){toast("Pilih minimal satu kategori.");return;}
-    if(!confirm(`Putihkan ${categories.join(", ")} untuk ${house.block} periode ${period}? Sisa kewajiban terpilih akan menjadi Rp 0 dan tidak dapat ditagih kembali.`))return;
-    const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent="Memproses…";
-    try{
-      const results=[];
-      for(const category of categories)results.push(await waiveHouseholdBill({householdId:house.id,period,category,reason,recordedBy:currentUser?.uid}));
-      $("#genericDialog").close();
-      toast(`Pemutihan berhasil: ${results.map(x=>x.category+" "+money(x.amount)).join(" · ")}.`);
-      await render();
-    }catch(err){toast("Pemutihan gagal: "+err.message);button.disabled=false;button.textContent="Terapkan pemutihan";}
-  });
+function houseRow(h,deposits={},moneyCell=value=>"Rp "+(Number(value)||0)){
+  const flags=h.billingEnabled||{};
+  const badge=cat=>`<span class="house-obligation-badge ${flags[cat]===false?"is-off":"is-on"}">${cat==="kas"?"Kas":cat==="air"?"Air":"Sampah"} ${flags[cat]===false?"OFF":"ON"}</span>`;
+  const dep=deposits?.[h.id]?.air??0;
+  const meter=h.currentWaterMeter??h.lastWaterMeter??h.initialWaterMeter??0;
+  const status=h.status==="empty"?"Rumah Kosong":h.status==="rented"?"Disewakan":"Aktif";
+  return `<tr><td><b>${escapeHtml(h.block||"-")}</b><small class="house-address-sub">${escapeHtml(h.address||"")}</small></td><td>${escapeHtml(h.headName||"-")}</td><td><div class="house-obligation-list">${badge("kas")}${badge("air")}${badge("sampah")}</div><small class="house-address-sub">${status}</small></td><td class="house-money-cell">${moneyCell(dep)}</td><td class="house-meter-cell">${Number(meter).toLocaleString("id-ID")} m³</td><td><button class="btn small outline house-mutation-btn" type="button" data-edit-house="${escapeHtml(h.id)}" title="Atur data dan status rumah">Atur</button></td></tr>`;
 }
-const HOUSE_IMPORT_HEADERS=["Blok / No Rumah","Nama Kepala Keluarga","Alamat Lengkap","Nomor HP","Nomor WhatsApp","Status (active/empty/rented)","Meter Air Awal (m3)","Anggota 1 - Nama","Anggota 1 - Hubungan","Anggota 2 - Nama","Anggota 2 - Hubungan","Anggota 3 - Nama","Anggota 3 - Hubungan","Anggota 4 - Nama","Anggota 4 - Hubungan","Anggota 5 - Nama","Anggota 5 - Hubungan","Periode Tunggakan Awal (YYYY-MM)","Tunggakan Awal Kas RT (Rp)","Tunggakan Awal Air (Rp)","Tunggakan Awal Sampah (Rp)","Bulan Mulai Kewajiban (YYYY-MM)"];
-function downloadHouseholdTemplate(){
-  ensureXLSX().then(XLSX=>{
-    const wb=XLSX.utils.book_new();
-    const template=[HOUSE_IMPORT_HEADERS];
-    const ws=XLSX.utils.aoa_to_sheet(template);
-    ws["!cols"]=HOUSE_IMPORT_HEADERS.map((h,i)=>({wch:i<3?25:i<7?19:22}));
-    XLSX.utils.book_append_sheet(wb,ws,"Data Rumah Warga");
-    const guide=[
-      ["PANDUAN IMPOR DATA RUMAH & WARGA"],
-      ["Isi satu baris untuk satu rumah. Baris pertama (judul kolom) jangan diubah."],
-      ["Kolom wajib: Blok / No Rumah, Nama Kepala Keluarga, Alamat Lengkap."],
-      ["Status: active = dihuni, empty = kosong, rented = kontrak. Jika kosong, sistem menganggap active."],
-      ["Meter Air Awal: angka meter saat rumah mulai dicatat, satuan m³. Isi 0 jika belum ada data."],
-      ["Anggota: isi nama dan hubungan pada pasangan kolom Anggota 1 sampai Anggota 5. Kolom anggota boleh kosong."],
-      ["Periode Tunggakan Awal: format YYYY-MM, contoh 2026-01. Wajib diisi jika salah satu nominal tunggakan awal lebih dari 0."],
-      ["Bulan Mulai Kewajiban: format YYYY-MM. Isi bulan pertama rumah mulai dikenai Kas RT dan Sampah. Jika kosong, digunakan titik awal pembukuan digital."],
-      ["Tunggakan awal Kas RT, Air, Sampah: isi sisa tagihan yang belum dibayar, angka rupiah tanpa tanda Rp."],
-      ["Nomor HP/WhatsApp: gunakan format teks, contoh 081234567890."],
-      ["Baris dengan Blok/No Rumah yang sudah ada di database akan dilewati, tidak menimpa data lama."],
-      ["Baris duplikat dalam file juga dilewati. Periksa pratinjau sebelum mengimpor."],
-      ["Impor tidak memasukkan meter bulanan, pembayaran, deposit, maupun transaksi."],
-      ["Simpan file sebagai .xlsx atau .csv UTF-8. Jangan menghapus atau mengganti nama header."]
-    ];
-    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(guide),"Panduan");
-    const data=XLSX.write(wb,{bookType:"xlsx",type:"array"});
-    const url=URL.createObjectURL(new Blob([data],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
-    const a=document.createElement("a");a.href=url;a.download="Template_Rumah_Warga_Keuangan_Puri_Papahan.xlsx";a.click();URL.revokeObjectURL(url);
-  }).catch(e=>toast("Template gagal dibuat: "+e.message));
-}
-function parseHouseholdImport(matrix){
-  if(!matrix.length)throw new Error("File kosong.");
-  const headers=matrix[0].map(v=>String(v??"").trim().toLowerCase());
-  const find=name=>headers.indexOf(name.toLowerCase());
-  const ix=Object.fromEntries(HOUSE_IMPORT_HEADERS.map(h=>[h,find(h)]));
-  const required=HOUSE_IMPORT_HEADERS.slice(0,3);
-  const missing=required.filter(h=>ix[h]<0);
-  if(missing.length)throw new Error("Kolom wajib tidak ditemukan: "+missing.join(", "));
-  const val=(row,h)=>ix[h]<0?"":String(row[ix[h]]??"").trim();
-  const num=(row,h)=>{const raw=val(row,h);if(!raw)return 0;const n=Number(raw.replace(/[^0-9,.-]/g,"").replace(",", "."));return Number.isFinite(n)?n:NaN;};
-  return matrix.slice(1).filter(row=>val(row,HOUSE_IMPORT_HEADERS[0])).map((row,index)=>{
-    const status=(val(row,HOUSE_IMPORT_HEADERS[5])||"active").toLowerCase();
-    const period=val(row,HOUSE_IMPORT_HEADERS[17]);
-    const arrears={kas:num(row,HOUSE_IMPORT_HEADERS[18]),air:num(row,HOUSE_IMPORT_HEADERS[19]),sampah:num(row,HOUSE_IMPORT_HEADERS[20])};
-    const members=[];
-    for(let n=1;n<=5;n++){const name=val(row,`Anggota ${n} - Nama`);const relation=val(row,`Anggota ${n} - Hubungan`);if(name)members.push({name,relation:relation||"lainnya"});}
-    return {rowNumber:index+2,block:val(row,HOUSE_IMPORT_HEADERS[0]),headName:val(row,HOUSE_IMPORT_HEADERS[1]),address:val(row,HOUSE_IMPORT_HEADERS[2]),phone:val(row,HOUSE_IMPORT_HEADERS[3]),whatsapp:val(row,HOUSE_IMPORT_HEADERS[4]),status,initialWaterMeter:num(row,HOUSE_IMPORT_HEADERS[6]),period,arrears,billingStartPeriod:val(row,"Bulan Mulai Kewajiban (YYYY-MM)"),members};
-  });
-}
-async function handleHouseholdImport(event){
-  const file=event.target.files?.[0];if(!file)return;
-  const input=event.target;input.disabled=true;
-  try{
-    let matrix;
-    if(file.name.toLowerCase().endsWith(".csv"))matrix=parseCsvText(await file.text());
-    else{const XLSX=await ensureXLSX();const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});matrix=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:""});}
-    const parsed=parseHouseholdImport(matrix),existingBlocks=new Set(Object.values(households).map(h=>String(h.block||"").trim().toLowerCase()));
-    const seen=new Set();let invalid=0,duplicates=0;
-    parsed.forEach(row=>{
-      const key=row.block.toLowerCase();
-      row.errors=[];
-      if(!row.headName)row.errors.push("Nama kepala keluarga kosong");
-      if(!row.address)row.errors.push("Alamat kosong");
-      if(!["active","empty","rented"].includes(row.status))row.errors.push("Status tidak valid");
-      if(!Number.isFinite(row.initialWaterMeter)||row.initialWaterMeter<0)row.errors.push("Meter awal tidak valid");
-      if(Object.values(row.arrears).some(v=>!Number.isFinite(v)||v<0))row.errors.push("Nominal tunggakan tidak valid");
-      if(Object.values(row.arrears).some(v=>v>0)&&!/^\d{4}-(0[1-9]|1[0-2])$/.test(row.period))row.errors.push("Periode tunggakan harus YYYY-MM");
-      if(existingBlocks.has(key)||seen.has(key)){row.duplicate=true;duplicates++;}else seen.add(key);
-      if(row.errors.length)invalid++;
-    });
-    const ready=parsed.filter(x=>!x.duplicate&&!x.errors.length);
-    const errors=parsed.filter(x=>x.errors.length);
-    const preview=$("#houseImportPreview");
-    preview.innerHTML=`<section class="panel import-preview"><div class="section-head"><div><h3>Pratinjau impor rumah & warga</h3><p class="tiny muted">${escapeHtml(file.name)}</p></div><span class="pill">${parsed.length} baris</span></div><div class="grid stats"><div class="stat"><div class="label">Siap diimpor</div><div class="value">${ready.length}</div></div><div class="stat"><div class="label">Duplikat dilewati</div><div class="value">${duplicates}</div></div><div class="stat"><div class="label">Perlu diperbaiki</div><div class="value">${invalid}</div></div></div><div class="table-wrap"><table><thead><tr><th>Baris</th><th>Blok</th><th>Kepala keluarga</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>${parsed.slice(0,100).map(x=>`<tr><td>${x.rowNumber}</td><td>${escapeHtml(x.block)}</td><td>${escapeHtml(x.headName)}</td><td>${escapeHtml(x.status)}</td><td>${x.duplicate?'<span class="pill warning">Duplikat · dilewati</span>':x.errors.length?'<span class="pill danger">'+escapeHtml(x.errors.join(", "))+'</span>':'<span class="pill success">Siap</span>'}</td></tr>`).join("")}</tbody></table></div><p class="tiny muted">Hanya rumah baru yang valid akan ditambahkan. Data rumah yang sudah ada tidak ditimpa.</p><button type="button" id="confirmHouseImport" class="btn primary" ${ready.length?"":"disabled"}>Impor ${ready.length} rumah ke Firebase</button><button type="button" id="cancelHouseImport" class="btn outline">Batal</button></section>`;
-    $("#cancelHouseImport").addEventListener("click",()=>{preview.innerHTML="";input.value="";});
-    $("#confirmHouseImport").addEventListener("click",async()=>{
-      const button=$("#confirmHouseImport");button.disabled=true;button.textContent="Mengimpor…";
-      let created=0,failed=[];const importSettings=await getBillingSettings();
-      for(const row of ready){
-        try{
-          const members={head:{name:row.headName,relation:"kepala_keluarga",status:"active"}};
-          row.members.forEach((member,index)=>members[`m${index+1}`]={...member,status:"active"});
-          const openingArrears=row.arrears;
-          const hasArrears=Object.values(openingArrears).some(v=>v>0);
-          const data={billingStartPeriod:row.billingStartPeriod||(hasArrears?row.period:(importSettings.goLivePeriod||monthKey())),block:row.block,headName:row.headName,address:row.address,phone:row.phone,whatsapp:{primaryNumber:row.whatsapp||row.phone||"",enabled:true},initialWaterMeter:row.initialWaterMeter,currentWaterMeter:row.initialWaterMeter,status:row.status,members,openingArrears,openingArrearsPeriod:hasArrears?row.period:null,openingArrearsRecorded:hasArrears,importedAt:Date.now(),importedBy:currentUser?.uid||null};
-          const id=await saveHousehold(data);
-          if(hasArrears)for(const cat of ["kas","air","sampah"])if(openingArrears[cat]>0)await setHouseholdArrearPeriod(id,row.period,cat,openingArrears[cat]);
-          await syncHouseholdBillingHistory(id);
-          created++;
-        }catch(err){failed.push(row.block+": "+err.message);}
-      }
-      households=await getHouseholds();householdsLoadedAt=Date.now();
-      preview.innerHTML=`<div class="muted-note">Impor selesai. Berhasil: ${created}. Gagal: ${failed.length}. ${failed.length?escapeHtml(failed.join(" | ")):""}</div>`;
-      toast(`Impor rumah selesai: ${created} berhasil, ${failed.length} gagal.`);
-      await render();
-    });
-  }catch(err){$("#houseImportPreview").innerHTML='<div class="muted-note">'+escapeHtml(err.message)+'</div>';toast("Impor gagal dibaca: "+err.message);}
-  finally{input.disabled=false;}
-}
-function houseRow(h){const flags=h.billingEnabled||{};const state=cat=>flags[cat]===false?"OFF":"ON";return `<tr><td><b>${escapeHtml(h.block||"-")}</b></td><td>${escapeHtml(h.headName||"-")}</td><td>${escapeHtml(h.address||"-")}</td><td>${Object.keys(h.members||{}).length}</td><td><span class="pill ${h.status==="active"?"success":"warning"}">${escapeHtml(h.status||"active")}</span><small class="house-billing-state">Kas ${state("kas")} · Air ${state("air")} · Sampah ${state("sampah")}</small></td><td><div class="toolbar"><button class="btn small outline" type="button" data-edit-house="${escapeHtml(h.id)}">Atur</button><button class="btn small secondary" type="button" data-waive-house="${escapeHtml(h.id)}">Pemutihan</button></div></td></tr>`;}
 async function renderHouseholdLedger(c){
   const homes=Object.entries(households||{}).map(([id,h])=>({id,...h})).sort((a,b)=>compareBlocks(a.block,b.block));
   c.innerHTML=`<section class="panel household-ledger-page"><div class="section-head" style="margin-top:0"><div><h3>Mutasi keuangan per warga</h3><p class="tiny muted">Pembayaran tunai, deposit masuk, dan deposit yang dipakai ditampilkan terpisah.</p></div><span class="pill">Data Firebase</span></div><div class="house-ledger-filter"><label class="field">Pilih rumah<select id="houseLedgerHouse"><option value="">Pilih blok / nomor rumah</option>${homes.map(h=>`<option value="${escapeHtml(h.id)}">${escapeHtml(h.block||"-")} · ${escapeHtml(h.headName||"")}</option>`).join("")}</select></label><label class="field">Tahun mutasi<input id="houseLedgerYear" type="number" min="2000" max="2100" value="${new Date().getFullYear()}"></label><button type="button" id="loadHouseLedger" class="btn primary">Tampilkan</button></div><div id="houseLedgerContent"><div class="empty">Pilih rumah untuk melihat mutasi keuangannya.</div></div><p class="tiny muted">Deposit otomatis mengurangi tagihan kategori yang sama. Pembayaran dari deposit bukan uang tunai baru dan tidak dihitung sebagai pemasukan kas dua kali.</p></section>`;
