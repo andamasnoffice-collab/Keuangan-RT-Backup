@@ -3656,3 +3656,221 @@ tbody tr:hover td { background: #f8fafc; }
 .household-advanced-tools .household-import-actions { margin-top:12px; }
 @media(max-width:900px) { .payment-categories{grid-template-columns:1fr}.payment-panel{padding:16px}.households-reference-head{align-items:stretch;flex-direction:column}.households-reference-actions{width:100%}.households-reference-actions .search-input{width:100%;min-width:0} }
 @media(max-width:560px) { .households-reference-actions{flex-direction:column;align-items:stretch}.households-reference-actions .btn{width:100%}.payment-month-checklist{grid-template-columns:repeat(3,minmax(0,1fr))} }
+
+
+/* ==========================================================================
+   Unified dark theme — all application pages
+   Matches the supplied deep navy dashboard reference. Keep after all page
+   styling so hard-coded light surfaces are correctly themed.
+   ========================================================================== */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b1220;
+  --surface: #111827;
+  --surface-soft: #151f31;
+  --surface-hover: #1e293b;
+  --topbar-bg: rgba(11,18,32,.96);
+  --text: #f3f6fb;
+  --text-secondary: #cbd5e1;
+  --muted: #94a3b8;
+  --line: #263449;
+  --line-strong: #35465f;
+  --border: #263449;
+  --field-bg: #0b1424;
+  --table-head: #172235;
+}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .main,
+:root[data-theme="dark"] .content {
+  background-color: #0b1220 !important;
+  color: #e5edf7;
+}
+:root[data-theme="dark"] body {
+  background-image: radial-gradient(circle at 14% 0%,rgba(20,184,166,.045),transparent 38%),linear-gradient(135deg,#0b1220 0%,#0b1220 100%) !important;
+}
+:root[data-theme="dark"] .topbar {
+  background: rgba(11,18,32,.96) !important;
+  border-bottom-color: #263449 !important;
+}
+:root[data-theme="dark"] .sidebar {
+  background: linear-gradient(180deg,#070d18 0%,#0b1424 100%) !important;
+  border-right-color: #1e293b !important;
+}
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .stat,
+:root[data-theme="dark"] .category-card,
+:root[data-theme="dark"] .table-wrap,
+:root[data-theme="dark"] .households-reference-panel,
+:root[data-theme="dark"] .payment-panel,
+:root[data-theme="dark"] .summary-box,
+:root[data-theme="dark"] .monthly-ledger,
+:root[data-theme="dark"] .announcement-editor,
+:root[data-theme="dark"] .public-announcement {
+  color: #e5edf7 !important;
+  background: #111a2b !important;
+  border-color: #29384e !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.16) !important;
+}
+:root[data-theme="dark"] .stat .label,
+:root[data-theme="dark"] .stat .sub,
+:root[data-theme="dark"] .tiny,
+:root[data-theme="dark"] .muted,
+:root[data-theme="dark"] .section-head p,
+:root[data-theme="dark"] .panel .tiny {
+  color: #94a3b8;
+}
+:root[data-theme="dark"] .stat .value,
+:root[data-theme="dark"] .section-head h3,
+:root[data-theme="dark"] .panel h3,
+:root[data-theme="dark"] .category-card h4,
+:root[data-theme="dark"] .metric-row b,
+:root[data-theme="dark"] .households-reference-head h3 {
+  color: #f1f5f9;
+}
+:root[data-theme="dark"] .category-card {
+  background: #111a2b !important;
+  border-color: #29384e !important;
+}
+:root[data-theme="dark"] .metric-row {
+  border-top-color: #29384e;
+}
+:root[data-theme="dark"] .public-announcement,
+:root[data-theme="dark"] .announcement-editor {
+  background: linear-gradient(110deg,#211d18 0%,#141b29 78%) !important;
+  border-color: rgba(245,158,11,.35) !important;
+}
+:root[data-theme="dark"] .payment-panel .payment-category,
+:root[data-theme="dark"] .payment-category {
+  color: #e5edf7;
+  background: #121d30 !important;
+  border-color: #2b3b52 !important;
+}
+:root[data-theme="dark"] .payment-category[data-category="kas"] {
+  border-top-color: #60a5fa !important;
+  background: linear-gradient(180deg,rgba(37,99,235,.12),#121d30 45%) !important;
+}
+:root[data-theme="dark"] .payment-category[data-category="air"] {
+  border-top-color: #2dd4bf !important;
+  background: linear-gradient(180deg,rgba(13,148,136,.12),#121d30 45%) !important;
+}
+:root[data-theme="dark"] .payment-category[data-category="sampah"] {
+  border-top-color: #fbbf24 !important;
+  background: linear-gradient(180deg,rgba(217,119,6,.12),#121d30 45%) !important;
+}
+:root[data-theme="dark"] .pay-month-row,
+:root[data-theme="dark"] .payment-month-checklist .pay-month-row {
+  color: #dbe5f2;
+  background: #0d1728 !important;
+  border-color: #34445c !important;
+}
+:root[data-theme="dark"] .pay-month-row.is-paid {
+  color: #6ee7b7;
+  background: rgba(16,185,129,.13) !important;
+  border-color: rgba(52,211,153,.32) !important;
+}
+:root[data-theme="dark"] .payment-metrics,
+:root[data-theme="dark"] .payment-summary {
+  color: #dbe5f2;
+  background: #0d1728 !important;
+  border-color: #2b3b52 !important;
+}
+:root[data-theme="dark"] .payment-summary .summary-line,
+:root[data-theme="dark"] .summary-line span {
+  color: #b7c5d8;
+}
+:root[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] .search-input,
+:root[data-theme="dark"] .field input,
+:root[data-theme="dark"] .field select,
+:root[data-theme="dark"] .field textarea {
+  color: #f1f5f9 !important;
+  background: #0b1424 !important;
+  border-color: #34445c !important;
+}
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder {
+  color: #718198 !important;
+}
+:root[data-theme="dark"] table,
+:root[data-theme="dark"] thead,
+:root[data-theme="dark"] tbody,
+:root[data-theme="dark"] tr,
+:root[data-theme="dark"] td,
+:root[data-theme="dark"] th {
+  color: #dbe5f2;
+  border-color: #29384e !important;
+}
+:root[data-theme="dark"] thead th,
+:root[data-theme="dark"] .households-reference-table thead th {
+  color: #9fb0c6;
+  background: #172235 !important;
+}
+:root[data-theme="dark"] tbody tr:hover td {
+  background: #172235 !important;
+}
+:root[data-theme="dark"] .house-address-sub,
+:root[data-theme="dark"] .households-reference-head p {
+  color: #91a2b9;
+}
+:root[data-theme="dark"] .house-obligation-badge.is-on {
+  color: #6ee7b7;
+  background: rgba(16,185,129,.13);
+  border-color: rgba(52,211,153,.28);
+}
+:root[data-theme="dark"] .house-obligation-badge.is-off {
+  color: #cbd5e1;
+  background: #202c3e;
+  border-color: #3a4a60;
+}
+:root[data-theme="dark"] .house-mutation-btn {
+  color: #5eead4 !important;
+  background: rgba(13,148,136,.13) !important;
+  border-color: rgba(45,212,191,.28) !important;
+}
+:root[data-theme="dark"] .btn.outline,
+:root[data-theme="dark"] .btn.secondary,
+:root[data-theme="dark"] .theme-toggle,
+:root[data-theme="dark"] .billing-quick-btn {
+  color: #dbe5f2;
+  background: #172235;
+  border-color: #34445c;
+}
+:root[data-theme="dark"] .btn.primary {
+  color: #fff;
+  background: linear-gradient(135deg,#0f9f91 0%,#0f766e 100%) !important;
+  border-color: #0f9f91 !important;
+}
+:root[data-theme="dark"] .pill {
+  color: #cbd5e1;
+  background: #1b2940;
+  border-color: #34445c;
+}
+:root[data-theme="dark"] .dialog,
+:root[data-theme="dark"] dialog {
+  color: #e5edf7;
+  background: #111a2b;
+  border-color: #34445c;
+}
+:root[data-theme="dark"] .table-wrap,
+:root[data-theme="dark"] .households-reference-table {
+  background: #111a2b !important;
+}
+:root[data-theme="dark"] .household-advanced-tools {
+  border-top-color: #29384e;
+}
+:root[data-theme="dark"] .household-advanced-tools summary {
+  color: #a8b8cc;
+}
+:root[data-theme="dark"] .muted-note,
+:root[data-theme="dark"] .empty {
+  color: #a9b8cb;
+  background: #172235;
+  border-color: #34445c;
+}
+:root[data-theme="dark"] .toast {
+  color: #f1f5f9;
+  background: #172235;
+  border: 1px solid #34445c;
+}
