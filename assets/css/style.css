@@ -3597,3 +3597,62 @@ tbody tr:hover td { background: #f8fafc; }
 .stat .value.tone-warning { color: #d97706; }
 .stat .value.tone-danger { color: #e11d48; }
 .stat .value.tone-neutral { color: #101828; }
+
+/* Reference matching: compact payment and household management screens */
+.payment-panel { width:min(100%,1080px); margin:0 auto; padding:22px 24px 20px; border:1px solid #e5eaf1; border-radius:18px; box-shadow:0 5px 18px rgba(16,24,40,.045),0 16px 36px rgba(16,24,40,.035); }
+.payment-panel>.section-head:first-child { margin-bottom:14px; }
+.payment-panel>.section-head:first-child h3 { font-size:16px; }
+.payment-quick-guide,.payment-panel .payment-period { display:none!important; }
+.payment-panel #payHouse { margin-top:6px; min-height:42px; }
+.payment-categories { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:12px 0 14px; }
+.payment-category { min-width:0; padding:16px; border:1px solid #dce5ef; border-top:3px solid #2563eb; border-radius:16px; background:linear-gradient(180deg,#f8fbff,#fff 45%); box-shadow:0 2px 8px rgba(16,24,40,.025); }
+.payment-category[data-category="air"] { border-color:#b8eee3; border-top:3px solid #0d9488; background:linear-gradient(180deg,#f2fffb,#fff 45%); }
+.payment-category[data-category="sampah"] { border-color:#f5df9b; border-top:3px solid #d97706; background:linear-gradient(180deg,#fffaf0,#fff 45%); }
+.payment-category-head { align-items:center; gap:8px; margin-bottom:10px; }
+.payment-category-head h4 { font-size:14px; font-weight:800; }
+.payment-category[data-category="kas"] .payment-category-head h4,.payment-category[data-category="kas"] .fixed-total { color:#1d4ed8; }
+.payment-category[data-category="air"] .payment-category-head h4,.payment-category[data-category="air"] .payment-category-head strong { color:#0f766e; }
+.payment-category[data-category="sampah"] .payment-category-head h4,.payment-category[data-category="sampah"] .payment-category-head strong { color:#b45309; }
+.payment-category-head .muted,.payment-category .fixed-help,.payment-category .payment-deposit-note,.payment-category .payment-result { display:none!important; }
+.payment-category-actions { margin:8px 0 10px; }
+.payment-category-actions .btn { min-height:32px; padding:0 10px; font-size:11px; }
+.payment-month-checklist { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.pay-month-row { min-height:50px; padding:6px 5px; border-radius:10px; border:1px solid #e2e8f0; background:#fff; gap:5px; }
+.pay-month-row.is-paid { border-color:#a7f3d0; background:#ecfdf5; color:#047857; }
+.pay-month-row b { font-size:11px; }
+.pay-month-row small { font-size:9px; color:#8492a6; }
+.payment-metrics { margin:8px 0 10px; padding:10px; border-radius:10px; background:#effcf9; border:1px solid #b8eee3; }
+.payment-metrics>div { display:flex; justify-content:space-between; gap:8px; font-size:10px; }
+.payment-metrics b { color:#0f766e; font-size:11px; }
+.payment-amount-field { margin-top:8px; }
+.payment-amount-field>input { min-height:40px; }
+.payment-meta,.payment-note { display:none!important; }
+.payment-summary { margin:14px 0; padding:14px; border:1px solid #e5eaf1; border-radius:13px; background:#f9fbfd; }
+.payment-summary .summary-line { padding:5px 0; font-size:12px; }
+.payment-summary .summary-line:nth-child(1),.payment-summary .summary-line:nth-child(2),.payment-summary .summary-line:nth-child(4),.payment-summary .summary-line:nth-child(5),.payment-summary .summary-line:nth-child(6) { display:none; }
+.payment-summary .summary-line:nth-child(3) b,.payment-summary .summary-line:nth-child(7) b { color:#059669; font-size:16px; }
+#savePayment { min-height:46px; font-size:13px; }
+.households-reference-panel { padding:20px; }
+.households-reference-head { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:14px; }
+.households-reference-head h3 { margin:0 0 3px; font-size:16px; }
+.households-reference-head p { margin:0; }
+.households-reference-actions { display:flex; align-items:center; gap:10px; }
+.households-reference-actions .search-input { width:240px; min-height:40px; }
+.households-reference-actions .btn { min-height:40px; white-space:nowrap; }
+.households-reference-table { border-radius:12px; border:1px solid #e7ebf1; }
+.households-reference-table table { width:100%; min-width:760px; }
+.households-reference-table th { padding:12px 14px; }
+.households-reference-table td { padding:13px 14px; border-bottom:1px solid #edf0f4; vertical-align:middle; }
+.households-reference-table tbody tr:last-child td { border-bottom:0; }
+.house-obligation-list { display:flex; flex-wrap:wrap; gap:5px; }
+.house-obligation-badge { display:inline-flex; align-items:center; padding:4px 8px; border-radius:999px; font-size:10px; font-weight:700; white-space:nowrap; }
+.house-obligation-badge.is-on { color:#047857; background:#ecfdf5; border:1px solid #a7f3d0; }
+.house-obligation-badge.is-off { color:#475467; background:#f2f4f7; border:1px solid #e4e7ec; }
+.house-address-sub { display:block; margin-top:3px; color:#98a2b3; font-size:10px; font-weight:500; }
+.house-money-cell,.house-meter-cell { color:#101828; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.house-mutation-btn { color:#0f766e!important; background:#effcf9!important; border-color:#b8eee3!important; }
+.household-advanced-tools { margin-top:14px; padding-top:12px; border-top:1px solid #edf0f4; }
+.household-advanced-tools summary { color:#667085; font-size:11px; font-weight:700; cursor:pointer; }
+.household-advanced-tools .household-import-actions { margin-top:12px; }
+@media(max-width:900px) { .payment-categories{grid-template-columns:1fr}.payment-panel{padding:16px}.households-reference-head{align-items:stretch;flex-direction:column}.households-reference-actions{width:100%}.households-reference-actions .search-input{width:100%;min-width:0} }
+@media(max-width:560px) { .households-reference-actions{flex-direction:column;align-items:stretch}.households-reference-actions .btn{width:100%}.payment-month-checklist{grid-template-columns:repeat(3,minmax(0,1fr))} }
