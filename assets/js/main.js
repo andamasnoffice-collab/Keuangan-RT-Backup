@@ -490,8 +490,10 @@ async function renderHouseholds(c){
   $("#houseSearch").addEventListener("input",e=>draw(e.target.value));
   $("#addHouse").addEventListener("click",()=>houseDialog());
   $("#houseRows").addEventListener("click",e=>{const waive=e.target.closest("[data-waive-house]");if(waive){const h=rows.find(x=>x.id===waive.dataset.waiveHouse);if(h)houseWaiverDialog(h);return;}const b=e.target.closest("[data-edit-house]");if(!b)return;const h=rows.find(x=>x.id===b.dataset.editHouse);if(h)houseDialog(h);});
-  $("#downloadHouseTemplate").addEventListener("click",downloadHouseholdTemplate);
-  $("#houseImportFile").addEventListener("change",handleHouseholdImport);
+  if(typeof downloadHouseholdTemplate==="function") $("#downloadHouseTemplate").addEventListener("click",downloadHouseholdTemplate);
+  else $("#downloadHouseTemplate").disabled=true;
+  if(typeof handleHouseholdImport==="function") $("#houseImportFile").addEventListener("change",handleHouseholdImport);
+  else $("#houseImportFile").disabled=true;
 }
 function houseRow(h,deposits={},moneyCell=value=>"Rp "+(Number(value)||0)){
   const flags=h.billingEnabled||{};
