@@ -162,7 +162,11 @@ observeSession((user,profile)=>{
 
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
 function title(s){$("#pageTitle").textContent=s;}
-function card(label,value,sub=""){return `<div class="stat"><div class="label">${label}</div><div class="value">${value}</div><div class="sub">${sub}</div></div>`;}
+function card(label,value,sub=""){
+  const key=String(label||"").toLowerCase();
+  const tone=/tunggakan|defisit|pengeluaran/.test(key)?"tone-danger":/deposit|kewajiban|uang muka/.test(key)?"tone-warning":/dana tersedia|dana bebas|saldo operasional|penerimaan/.test(key)?"tone-success":"tone-neutral";
+  return `<div class="stat"><div class="label">${label}</div><div class="value ${tone}">${value}</div><div class="sub">${sub}</div></div>`;
+}
 function categoryCard(name,cashBalance,availableBalance){return `<div class="category-card"><h4>${name}</h4><div class="balance">${money(availableBalance)}</div><div class="muted tiny">Dana tersedia</div><div class="metric-row"><span>Uang kas/bank</span><b>${money(cashBalance)}</b></div></div>`;}
 
 async function render(){
