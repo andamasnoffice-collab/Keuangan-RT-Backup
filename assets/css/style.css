@@ -3874,3 +3874,75 @@ tbody tr:hover td { background: #f8fafc; }
   background: #172235;
   border: 1px solid #34445c;
 }
+
+/* Dark-mode contrast fixes for late-added components and inline legacy colors. */
+:root[data-theme="dark"] .house-money-cell,
+:root[data-theme="dark"] .house-meter-cell,
+:root[data-theme="dark"] .households-reference-table tbody td,
+:root[data-theme="dark"] .payment-category h3,
+:root[data-theme="dark"] .payment-category strong,
+:root[data-theme="dark"] .payment-category .amount,
+:root[data-theme="dark"] .payment-summary strong,
+:root[data-theme="dark"] .summary-line b,
+:root[data-theme="dark"] .summary-line strong,
+:root[data-theme="dark"] .form-grid label,
+:root[data-theme="dark"] .field,
+:root[data-theme="dark"] .check-row,
+:root[data-theme="dark"] .toolbar,
+:root[data-theme="dark"] .login-card,
+:root[data-theme="dark"] .dialog h3,
+:root[data-theme="dark"] .dialog label {
+  color: #e5edf7 !important;
+}
+:root[data-theme="dark"] .pay-month-row,
+:root[data-theme="dark"] .payment-category-actions,
+:root[data-theme="dark"] .payment-amount-field,
+:root[data-theme="dark"] .check-row,
+:root[data-theme="dark"] .login-card,
+:root[data-theme="dark"] .login-card .field,
+:root[data-theme="dark"] .households-reference-table,
+:root[data-theme="dark"] .households-reference-table tbody tr,
+:root[data-theme="dark"] .household-advanced-tools {
+  background-color: #111a2b !important;
+  border-color: #34445c !important;
+}
+:root[data-theme="dark"] .btn.secondary,
+:root[data-theme="dark"] .btn.outline {
+  color: #dbeafe !important;
+  background: #172235 !important;
+  border-color: #3a4b63 !important;
+}
+:root[data-theme="dark"] .btn.danger {
+  color: #fda4af !important;
+  background: rgba(190,24,93,.16) !important;
+  border-color: rgba(251,113,133,.35) !important;
+}
+:root[data-theme="dark"] .public-announcement h3,
+:root[data-theme="dark"] .announcement-editor h3,
+:root[data-theme="dark"] .households-reference-head h3 {
+  color: #f1f5f9 !important;
+}
+:root[data-theme="dark"] .house-obligation-badge.is-on {
+  color: #6ee7b7 !important;
+  background: rgba(16,185,129,.14) !important;
+  border-color: rgba(52,211,153,.35) !important;
+}
+:root[data-theme="dark"] .house-obligation-badge.is-off {
+  color: #cbd5e1 !important;
+  background: #202c3e !important;
+  border-color: #3a4a60 !important;
+}
+:root[data-theme="dark"] .house-address-sub,
+:root[data-theme="dark"] .payment-category .muted,
+:root[data-theme="dark"] .payment-category small,
+:root[data-theme="dark"] .payment-summary .muted {
+  color: #94a3b8 !important;
+}
+:root[data-theme="dark"] .announcement-icon {
+  color: #fbbf24 !important;
+  background: rgba(245,158,11,.16) !important;
+}
+:root[data-theme="dark"] ::selection {
+  color: #f8fafc;
+  background: rgba(45,212,191,.3);
+}
